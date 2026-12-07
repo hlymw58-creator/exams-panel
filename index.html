@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>منشئ الاختبارات — لوحة المعلم</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--pri:#00838f;--pri-d:#006064;--bg:#f4f7f6;--card:#fff;--tx:#1c2a2d;--mut:#64767a;--bd:#d9e2e4;--ok:#2e7d32;--bad:#c62828;--warn:#ef6c00}
+@media (prefers-color-scheme:dark){:root{--bg:#0f1719;--card:#172326;--tx:#e6eef0;--mut:#93a8ad;--bd:#2a3c40;--pri:#26a6b3}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.7 "Cairo",system-ui,sans-serif}
+.wrap{max-width:860px;margin:0 auto;padding:16px 14px 90px}
+h1{font-size:1.4rem;margin:8px 0 2px} .sub{color:var(--mut);margin:0 0 14px;font-size:.92rem}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:14px;margin:0 0 14px}
+label.f{display:block;font-weight:600;font-size:.9rem;margin:0 0 4px}
+input[type=text],input[type=number],input[type=password],input[type=url],textarea{width:100%;font:inherit;color:inherit;background:transparent;border:1px solid var(--bd);border-radius:10px;padding:9px 11px}
+textarea{min-height:70px;resize:vertical}
+input:focus,textarea:focus,button:focus-visible,summary:focus-visible{outline:3px solid color-mix(in srgb,var(--pri) 45%,transparent);outline-offset:1px}
+.row{display:grid;gap:10px;grid-template-columns:2fr 1fr 1fr}
+@media(max-width:620px){.row{grid-template-columns:1fr}}
+button{font:inherit;font-weight:600;border:0;border-radius:10px;padding:8px 14px;cursor:pointer;background:var(--pri);color:#fff}
+button.ghost{background:transparent;color:var(--pri);border:1px solid var(--pri)}
+button.danger{background:transparent;color:var(--bad);border:1px solid var(--bad)}
+button:disabled{opacity:.55;cursor:default}
+.q{border-inline-start:5px solid var(--pri)}
+.q-top{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+.q-top b{margin-inline-end:auto}
+.q-top input{width:70px;padding:5px 8px}
+.opt{display:flex;align-items:center;gap:8px;margin:6px 0}
+.opt input[type=radio]{width:20px;height:20px;accent-color:var(--pri);flex:none}
+.opt button{padding:4px 10px;background:transparent;color:var(--bad);border:1px solid var(--bd)}
+.hint{color:var(--mut);font-size:.82rem;margin:2px 0 8px}
+.bar{position:fixed;inset:auto 0 0 0;background:var(--card);border-top:1px solid var(--bd);padding:10px 14px;display:flex;gap:10px;justify-content:center;flex-wrap:wrap;z-index:5}
+.bar button{min-width:150px}
+.err{color:var(--bad);font-weight:600;margin:6px 0 0;min-height:1.2em}
+.code-box{text-align:center;border:2px dashed var(--pri);border-radius:14px;padding:16px;background:color-mix(in srgb,var(--pri) 8%,var(--card))}
+.code{font-size:2.2rem;font-weight:800;letter-spacing:2px;direction:ltr;user-select:all}
+.list-item{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:8px 0;border-top:1px solid var(--bd)}
+.list-item:first-child{border-top:0}
+.list-item .t{flex:1;min-width:180px} .list-item small{color:var(--mut);display:block}
+.tag{font-family:ui-monospace,monospace;direction:ltr;display:inline-block;background:color-mix(in srgb,var(--pri) 14%,transparent);padding:0 8px;border-radius:6px}
+#gate{position:fixed;inset:0;z-index:50;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:16px}
+.gate-box{background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:22px;width:100%;max-width:360px;text-align:center}
+.gate-box input{margin:6px 0;text-align:center}.gate-box button{width:100%}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<div id="gate" role="dialog" aria-modal="true" aria-labelledby="gt">
+  <div class="gate-box">
+    <h1 id="gt">لوحة إنشاء الاختبارات</h1>
+    <p class="sub">اكتب كلمة السر للدخول</p>
+    <input id="gpass" type="password" dir="ltr" autocomplete="off" aria-label="كلمة السر">
+    <p class="err" id="gerr" role="alert"></p>
+    <button type="button" id="gbtn">دخول</button>
+  </div>
+</div>
+<div class="wrap" id="app" hidden>
+  <h1>منشئ الاختبارات</h1>
+  <p class="sub">أضف الأسئلة، احفظ، وانسخ كود الامتحان لتضعه في حقل «معرّف الامتحان» داخل المحاضرة.</p>
+
+  <div class="card" id="keyBox" hidden>
+    <label class="f" for="key">كلمة سر اللوحة (تُكتب مرة واحدة فقط على هذا الجهاز)</label>
+    <input id="key" type="password" dir="ltr" autocomplete="off">
+    <p class="err" id="keyErr" role="alert"></p>
+    <button type="button" id="saveKey">دخول</button>
+  </div>
+
+  <div class="card">
+    <div id="editing" class="hint" hidden></div>
+    <div class="row">
+      <div><label class="f" for="title">عنوان الامتحان</label><input id="title" type="text" maxlength="120"></div>
+      <div><label class="f" for="time">الوقت (دقائق، 0 = بدون وقت)</label><input id="time" type="number" min="0" max="600" value="30"></div>
+      <div><label class="f" for="pass">درجة النجاح %</label><input id="pass" type="number" min="0" max="100" value="50"></div>
+    </div>
+  </div>
+
+  <div id="qs"></div>
+  <div class="card" style="display:flex;gap:8px;flex-wrap:wrap">
+    <button type="button" class="ghost" id="addMcq">+ سؤال اختيار من متعدد</button>
+    <button type="button" class="ghost" id="addTf">+ سؤال صح / خطأ</button>
+  </div>
+
+  <div id="done" class="card" hidden>
+    <div class="code-box">
+      <div class="hint" id="doneMsg"></div>
+      <div class="code" id="codeOut"></div>
+      <button type="button" id="copy" style="margin-top:10px">نسخ الكود</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <b>امتحاناتي المحفوظة</b>
+    <div id="saved" class="hint">أدخل الإعدادات لعرض الامتحانات.</div>
+  </div>
+</div>
+
+<div class="bar" id="bar" hidden>
+  <button type="button" id="save">حفظ وتوليد الكود</button>
+  <button type="button" class="ghost" id="reset">امتحان جديد</button>
+  <button type="button" class="ghost" id="logout">تسجيل الخروج</button>
+  <span class="err" id="err" role="alert"></span>
+</div>
+
+<script>
+(function(){
+"use strict";
+var $=function(i){return document.getElementById(i)};
+var esc=function(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})};
+var S={quizId:null,qs:[]};
+var DRAFT="qb_draft_v1";
+
+/* ---------- البوابة الخارجية (كلمة السر على السيرفر، تُكتب في كل مرة تُفتح فيها الصفحة) ---------- */
+var DEFAULT_API="https://script.google.com/macros/s/AKfycbxn3Nbc083jY9qCvM_aF6eaVxQe-z7Q4L7DFFSAtvGDHjjXb6KO-7UsBPR9Gj7bekBtGw/exec";
+var GT=""; // جلسة البوابة: في الذاكرة فقط (تختفي بإغلاق الصفحة)
+function showGate(m){GT="";$("app").hidden=true;$("bar").hidden=true;$("gate").hidden=false;$("gerr").textContent=m||"";$("gpass").focus()}
+async function tryGate(){
+  var g=$("gerr"),v=$("gpass").value.trim();if(!v){g.textContent="اكتب كلمة السر";return}
+  var b=$("gbtn");b.disabled=true;g.textContent="";
+  try{
+    var r=await fetch(DEFAULT_API,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({action:"gate",password:v})});
+    var j=await r.json();
+    if(!j.ok){g.textContent=j.error||"كلمة السر غير صحيحة";return}
+    GT=j.gateToken;$("gpass").value="";$("gate").hidden=true;$("app").hidden=false;$("bar").hidden=false;startApp();
+  }catch(e){g.textContent="تعذر الاتصال بالسيرفر"}finally{b.disabled=false}
+}
+$("gbtn").onclick=tryGate;$("gpass").addEventListener("keydown",function(e){if(e.key==="Enter")tryGate()});$("gpass").focus();
+
+/* ---------- كلمة السر الداخلية (تُكتب مرة واحدة على الجهاز) ---------- */
+function cfg(){return{api:DEFAULT_API,key:localStorage.getItem("qb_key")||""}}
+function showKeyBox(m){$("keyBox").hidden=false;$("keyErr").textContent=m||"";$("saved").textContent="أدخل كلمة سر اللوحة لعرض الامتحانات."}
+$("saveKey").onclick=async function(){
+  var v=$("key").value.trim();if(!v){$("keyErr").textContent="اكتب كلمة السر";return}
+  var b=this;b.disabled=true;localStorage.setItem("qb_key",v);
+  try{await call({action:"adminList"});$("key").value="";$("keyBox").hidden=true;loadSaved()}
+  catch(e){localStorage.removeItem("qb_key");$("keyErr").textContent=e.message}finally{b.disabled=false}
+};
+$("key").addEventListener("keydown",function(e){if(e.key==="Enter")$("saveKey").click()});
+$("logout").onclick=function(){localStorage.removeItem("qb_key");location.reload()};
+
+async function call(body){
+  var c=cfg();if(!c.key)throw new Error("أدخل كلمة سر اللوحة");
+  body.adminKey=c.key;body.gateToken=GT;
+  var r=await fetch(c.api,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(body)});
+  var j=await r.json();
+  if(!j.ok){
+    if(j.code==="GATE"){showGate(j.error)}
+    else if(/مفتاح الأدمن غير صحيح/.test(j.error||"")){localStorage.removeItem("qb_key");showKeyBox("كلمة السر الداخلية غير صحيحة")}
+    throw new Error(j.error||"حدث خطأ");
+  }
+  return j;
+}
+
+/* ---------- الأسئلة ---------- */
+function newQ(tf){return{text:"",options:tf?["صح","خطأ"]:["",""],correct:0,degree:1}}
+function render(){
+  $("qs").innerHTML=S.qs.map(function(q,i){
+    return '<div class="card q" data-i="'+i+'"><div class="q-top"><b>سؤال '+(i+1)+'</b>'
+    +'<label>الدرجة <input type="number" min="1" step="any" data-f="degree" value="'+esc(q.degree)+'"></label>'
+    +'<button type="button" class="ghost" data-a="dup">نسخ</button><button type="button" class="danger" data-a="del">حذف</button></div>'
+    +'<textarea data-f="text" placeholder="نص السؤال">'+esc(q.text)+'</textarea>'
+    +'<p class="hint">اختر الدائرة بجوار الإجابة الصحيحة</p>'
+    +q.options.map(function(o,j){return'<div class="opt"><input type="radio" name="c'+i+'" data-a="correct" data-j="'+j+'" aria-label="الإجابة الصحيحة"'+(q.correct===j?" checked":"")+'>'
+      +'<input type="text" data-f="opt" data-j="'+j+'" value="'+esc(o)+'" placeholder="الاختيار '+(j+1)+'" maxlength="300">'
+      +(q.options.length>2?'<button type="button" data-a="rmopt" data-j="'+j+'" aria-label="حذف الاختيار">×</button>':"")+'</div>'}).join("")
+    +(q.options.length<6?'<button type="button" class="ghost" data-a="addopt">+ اختيار</button>':"")+'</div>';
+  }).join("");
+  persist();
+}
+$("qs").addEventListener("input",function(e){
+  var t=e.target,card=t.closest(".q");if(!card)return;var q=S.qs[+card.dataset.i],f=t.dataset.f;
+  if(f==="text")q.text=t.value;else if(f==="degree")q.degree=t.value;else if(f==="opt")q.options[+t.dataset.j]=t.value;persist();
+});
+$("qs").addEventListener("click",function(e){
+  var b=e.target.closest("[data-a]");if(!b)return;var card=b.closest(".q"),i=+card.dataset.i,q=S.qs[i],a=b.dataset.a,j=+b.dataset.j;
+  if(a==="correct"){q.correct=j;persist();return}
+  if(a==="del"){if(S.qs.length>1||confirm("حذف آخر سؤال؟"))S.qs.splice(i,1)}
+  else if(a==="dup")S.qs.splice(i+1,0,JSON.parse(JSON.stringify(q)));
+  else if(a==="addopt")q.options.push("");
+  else if(a==="rmopt"){q.options.splice(j,1);if(q.correct>=q.options.length)q.correct=0;else if(q.correct>j)q.correct--}
+  render();
+});
+$("addMcq").onclick=function(){S.qs.push(newQ(false));render();last()};
+$("addTf").onclick=function(){S.qs.push(newQ(true));render();last()};
+function last(){var c=document.querySelectorAll(".q");if(c.length)c[c.length-1].scrollIntoView({behavior:"smooth",block:"center"})}
+
+/* ---------- مسودة تلقائية ---------- */
+function persist(){try{localStorage.setItem(DRAFT,JSON.stringify({quizId:S.quizId,title:$("title").value,time:$("time").value,pass:$("pass").value,qs:S.qs}))}catch(_){}}
+["title","time","pass"].forEach(function(i){$(i).addEventListener("input",persist)});
+function restore(){try{var d=JSON.parse(localStorage.getItem(DRAFT)||"null");if(d&&d.qs&&d.qs.length){S.quizId=d.quizId||null;S.qs=d.qs;$("title").value=d.title||"";$("time").value=d.time;$("pass").value=d.pass;return}}catch(_){}S.qs=[newQ(false)]}
+function banner(){var b=$("editing");b.hidden=!S.quizId;if(S.quizId)b.innerHTML='أنت تعدّل الامتحان <span class="tag">'+esc(S.quizId)+'</span> — الحفظ سيحدّثه بنفس الكود.'}
+
+/* ---------- حفظ ---------- */
+function err(m){$("err").textContent=m||""}
+$("save").onclick=async function(){
+  err("");var title=$("title").value.trim();
+  if(!title)return err("اكتب عنوان الامتحان");
+  for(var i=0;i<S.qs.length;i++){var q=S.qs[i],n=i+1;
+    if(!q.text.trim())return err("السؤال "+n+": نص السؤال فارغ");
+    if(q.options.some(function(o){return!o.trim()}))return err("السؤال "+n+": يوجد اختيار فارغ");
+    if(!(Number(q.degree)>0))return err("السؤال "+n+": الدرجة يجب أن تكون أكبر من صفر")}
+  var btn=$("save");btn.disabled=true;btn.textContent="جاري الحفظ...";
+  try{
+    var r=await call({action:"createQuiz",data:{quizId:S.quizId,title:title,timeLimitMin:+$("time").value||0,passScore:+$("pass").value,
+      questions:S.qs.map(function(q){return{text:q.text,options:q.options,correct:q.correct,degree:+q.degree}})}});
+    S.quizId=r.quizId;banner();persist();
+    $("codeOut").textContent=r.quizId;$("doneMsg").textContent=(r.updated?"تم تحديث الامتحان — ":"تم الحفظ — ")+r.questions+" سؤال. ضع هذا الكود في حقل «معرّف الامتحان» بالمحاضرة:";
+    $("done").hidden=false;$("done").scrollIntoView({behavior:"smooth",block:"center"});loadSaved();
+  }catch(e){err(e.message)}finally{btn.disabled=false;btn.textContent="حفظ وتوليد الكود"}
+};
+$("copy").onclick=async function(){
+  var t=$("codeOut").textContent;
+  try{await navigator.clipboard.writeText(t)}catch(_){var r=document.createRange();r.selectNodeContents($("codeOut"));var s=getSelection();s.removeAllRanges();s.addRange(r);document.execCommand("copy")}
+  this.textContent="تم النسخ ✓";var b=this;setTimeout(function(){b.textContent="نسخ الكود"},1800);
+};
+$("reset").onclick=function(){if(!confirm("بدء امتحان جديد؟ سيتم مسح ما في الصفحة (الامتحانات المحفوظة لا تتأثر)."))return;
+  S.quizId=null;S.qs=[newQ(false)];$("title").value="";$("time").value=30;$("pass").value=50;$("done").hidden=true;err("");banner();render()};
+
+/* ---------- القائمة المحفوظة ---------- */
+async function loadSaved(){
+  var box=$("saved");if(!cfg().key){return}
+  box.textContent="جاري التحميل...";
+  try{
+    var r=await call({action:"adminList"});
+    if(!r.quizzes.length){box.textContent="لا توجد امتحانات بعد.";return}
+    box.className="";box.innerHTML=r.quizzes.map(function(q){
+      return'<div class="list-item"><div class="t"><b>'+esc(q.title)+'</b><small>'+q.questions+' سؤال — '+(q.timeLimitMin?q.timeLimitMin+' دقيقة':'بدون وقت')+' — نجاح '+q.passScore+'%</small></div>'
+      +'<span class="tag">'+esc(q.quizId)+'</span>'
+      +'<button type="button" class="ghost" data-c="'+esc(q.quizId)+'">نسخ الكود</button>'
+      +'<button type="button" class="ghost" data-e="'+esc(q.quizId)+'">تعديل</button>'
+      +'<button type="button" class="danger" data-d="'+esc(q.quizId)+'">حذف</button></div>'}).join("");
+  }catch(e){box.className="err";box.textContent=e.message}
+}
+$("saved").addEventListener("click",async function(e){
+  var b=e.target.closest("button");if(!b)return;
+  if(b.dataset.c){try{await navigator.clipboard.writeText(b.dataset.c);b.textContent="تم ✓"}catch(_){prompt("انسخ الكود:",b.dataset.c)}return}
+  if(b.dataset.e){try{var r=await call({action:"adminGet",quizId:b.dataset.e});var q=r.quiz;
+    S.quizId=q.quizId;$("title").value=q.title;$("time").value=q.timeLimitMin;$("pass").value=q.passScore;
+    S.qs=q.questions.map(function(x){return{text:x.text,options:x.options,correct:x.correct,degree:x.degree}});
+    $("done").hidden=true;banner();render();scrollTo({top:0,behavior:"smooth"})}catch(x){err(x.message)}return}
+  if(b.dataset.d){if(!confirm("حذف الامتحان "+b.dataset.d+"؟ (نتائج الطلاب تبقى في الشيت)"))return;
+    try{await call({action:"deleteQuiz",quizId:b.dataset.d});if(S.quizId===b.dataset.d){S.quizId=null;banner()}loadSaved()}catch(x){err(x.message)}}
+});
+
+function startApp(){restore();banner();render();if(cfg().key)loadSaved();else showKeyBox()}
+})();
+</script>
+</body>
+</html>
